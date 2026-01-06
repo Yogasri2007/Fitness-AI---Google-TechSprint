@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievements - FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sidebar-logo i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #f8fafc;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 0.8rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            width: 300px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Achievements Content */
+        .achievements-content {
+            padding: 2rem;
+        }
+
+        .achievements-header {
+            margin-bottom: 2rem;
+        }
+
+        .achievements-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .achievements-header p {
+            color: var(--gray);
+        }
+
+        .achievements-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .stat-icon.primary { background: rgba(67, 97, 238, 0.1); color: var(--primary); }
+        .stat-icon.success { background: rgba(74, 222, 128, 0.1); color: var(--success); }
+        .stat-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .stat-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .badges-section, .leaderboard-section, .milestones-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .badge-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .badge-card {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .badge-card:hover {
+            transform: scale(1.05);
+        }
+
+        .badge-card.earned {
+            background: #f8fafc;
+        }
+
+        .badge-card.locked {
+            opacity: 0.5;
+        }
+
+        .badge-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .badge-icon.earned { 
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+            color: white;
+        }
+
+        .badge-icon.locked {
+            background: #e2e8f0;
+            color: var(--gray);
+        }
+
+        .badge-rarity {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: gold;
+            color: var(--dark);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .badge-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 90px;
+            height: 90px;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: #f8fafc;
+        }
+
+        .rank {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .rank-1 { background: gold; color: var(--dark); }
+        .rank-2 { background: silver; }
+        .rank-3 { background: #cd7f32; }
+
+        .user-avatar-small {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .leaderboard-score {
+            margin-left: auto;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .milestones-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .milestone-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .milestone-icon.achieved { background: var(--success); }
+        .milestone-icon.upcoming { background: var(--warning); }
+
+        .milestone-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .milestone-info p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .milestone-progress {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-top: 0.3rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .recent-activity {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: #f8fafc;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .activity-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .activity-info p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .activity-time {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .badges-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .badge-filters {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitTrack Pro</span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="profile.html" class="menu-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="workouts.html" class="menu-item">
+                <i class="fas fa-running"></i>
+                <span>Workouts</span>
+            </a>
+            <a href="progress.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </a>
+            <a href="chat.html" class="menu-item">
+                <i class="fas fa-comments"></i>
+                <span>Messages</span>
+            </a>
+            <a href="trainers.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>Trainers</span>
+            </a>
+            <a href="schedule.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Schedule</span>
+            </a>
+            <a href="achievements.html" class="menu-item active">
+                <i class="fas fa-trophy"></i>
+                <span>Achievements</span>
+            </a>
+            <a href="gallery.html" class="menu-item">
+                <i class="fas fa-images"></i>
+                <span>Gallery</span>
+            </a>
+            <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search achievements...">
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">JS</div>
+                    <div class="user-info">
+                        <h4>John Smith</h4>
+                        <p>Trainee</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Achievements Content -->
+        <div class="achievements-content">
+            <!-- Header -->
+            <div class="achievements-header">
+                <h1>Your Achievements</h1>
+                <p>Celebrate your fitness journey and track your progress</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="achievements-stats">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-value">18</div>
+                    <div class="stat-label">Badges Earned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-value">45</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-value">1,250</div>
+                    <div class="stat-label">Total Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="stat-value">Top 5%</div>
+                    <div class="stat-label">Global Rank</div>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="achievements-grid">
+                <!-- Left Column -->
+                <div class="left-column">
+                    <!-- Badges Section -->
+                    <div class="badges-section">
+                        <div class="section-header">
+                            <h2>Badges Collection</h2>
+                            <span>18/25 earned</span>
+                        </div>
+                        <div class="badge-filters">
+                            <button class="filter-btn active">All</button>
+                            <button class="filter-btn">Strength</button>
+                            <button class="filter-btn">Cardio</button>
+                            <button class="filter-btn">Consistency</button>
+                            <button class="filter-btn">Milestones</button>
+                            <button class="filter-btn">Special</button>
+                        </div>
+                        <div class="badges-grid">
+                            <!-- Badge 1 -->
+                            <div class="badge-card earned">
+                                <div class="badge-icon earned">
+                                    <i class="fas fa-fire"></i>
+                                    <span class="badge-rarity">R</span>
+                                </div>
+                                <div class="badge-name">Streak Master</div>
+                                <div class="badge-desc">30-day workout streak</div>
+                            </div>
+
+                            <!-- Badge 2 -->
+                            <div class="badge-card earned">
+                                <div class="badge-icon earned">
+                                    <i class="fas fa-dumbbell"></i>
+                                </div>
+                                <div class="badge-name">Strength Pro</div>
+                                <div class="badge-desc">Bench 100kg</div>
+                            </div>
+
+                            <!-- Badge 3 -->
+                            <div class="badge-card earned">
+                                <div class="badge-icon earned">
+                                    <i class="fas fa-running"></i>
+                                    <span class="badge-rarity">E</span>
+                                </div>
+                                <div class="badge-name">Marathon Runner</div>
+                                <div class="badge-desc">Complete 42km run</div>
+                            </div>
+
+                            <!-- Badge 4 -->
+                            <div class="badge-card locked">
+                                <div class="badge-icon locked">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="badge-name">Heart Healthy</div>
+                                <div class="badge-desc">30 days low RHR</div>
+                            </div>
+
+                            <!-- Badge 5 -->
+                            <div class="badge-card earned">
+                                <div class="badge-icon earned">
+                                    <i class="fas fa-weight"></i>
+                                </div>
+                                <div class="badge-name">Weight Loss</div>
+                                <div class="badge-desc">Lose 5kg</div>
+                            </div>
+
+                            <!-- Badge 6 -->
+                            <div class="badge-card locked">
+                                <div class="badge-icon locked">
+                                    <i class="fas fa-infinity"></i>
+                                    <span class="badge-rarity">L</span>
+                                </div>
+                                <div class="badge-name">Consistency King</div>
+                                <div class="badge-desc">90-day streak</div>
+                            </div>
+
+                            <!-- Badge 7 -->
+                            <div class="badge-card earned">
+                                <div class="badge-icon earned">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="badge-name">Early Riser</div>
+                                <div class="badge-desc">10 morning workouts</div>
+                            </div>
+
+                            <!-- Badge 8 -->
+                            <div class="badge-card locked">
+                                <div class="badge-icon locked">
+                                    <i class="fas fa-mountain"></i>
+                                </div>
+                                <div class="badge-name">Peak Performer</div>
+                                <div class="badge-desc">Complete all goals</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="recent-activity">
+                        <div class="section-header">
+                            <h2>Recent Achievements</h2>
+                            <span>View All</span>
+                        </div>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <h4>Strength Pro Badge Earned!</h4>
+                                    <p>You bench pressed 100kg for the first time</p>
+                                </div>
+                                <div class="activity-time">2h ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <h4>45-Day Streak!</h4>
+                                    <p>You've worked out for 45 consecutive days</p>
+                                </div>
+                                <div class="activity-time">1d ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-running"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <h4>5K Personal Best</h4>
+                                    <p>New record: 25 minutes 30 seconds</p>
+                                </div>
+                                <div class="activity-time">2d ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-weight"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <h4>Weight Loss Milestone</h4>
+                                    <p>Congratulations on losing 5kg!</p>
+                                </div>
+                                <div class="activity-time">3d ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-column">
+                    <!-- Leaderboard -->
+                    <div class="leaderboard-section">
+                        <div class="section-header">
+                            <h2>Weekly Leaderboard</h2>
+                            <span>Your Rank: #1</span>
+                        </div>
+                        <div class="leaderboard-list">
+                            <div class="leaderboard-item">
+                                <div class="rank rank-1">1</div>
+                                <div class="user-avatar-small">JS</div>
+                                <div class="user-info">
+                                    <h4>You</h4>
+                                    <p>1,250 points</p>
+                                </div>
+                                <div class="leaderboard-score">🥇</div>
+                            </div>
+                            <div class="leaderboard-item">
+                                <div class="rank rank-2">2</div>
+                                <div class="user-avatar-small">MJ</div>
+                                <div class="user-info">
+                                    <h4>Mike Johnson</h4>
+                                    <p>1,180 points</p>
+                                </div>
+                                <div class="leaderboard-score">🥈</div>
+                            </div>
+                            <div class="leaderboard-item">
+                                <div class="rank rank-3">3</div>
+                                <div class="user-avatar-small">ES</div>
+                                <div class="user-info">
+                                    <h4>Emma Smith</h4>
+                                    <p>1,150 points</p>
+                                </div>
+                                <div class="leaderboard-score">🥉</div>
+                            </div>
+                            <div class="leaderboard-item">
+                                <div class="rank">4</div>
+                                <div class="user-avatar-small">AK</div>
+                                <div class="user-info">
+                                    <h4>Alex Khan</h4>
+                                    <p>1,120 points</p>
+                                </div>
+                                <div class="leaderboard-score">1,120</div>
+                            </div>
+                            <div class="leaderboard-item">
+                                <div class="rank">5</div>
+                                <div class="user-avatar-small">LT</div>
+                                <div class="user-info">
+                                    <h4>Lisa Thompson</h4>
+                                    <p>1,095 points</p>
+                                </div>
+                                <div class="leaderboard-score">1,095</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Milestones -->
+                    <div class="milestones-section">
+                        <div class="section-header">
+                            <h2>Upcoming Milestones</h2>
+                        </div>
+                        <div class="milestones-list">
+                            <div class="milestone-item">
+                                <div class="milestone-icon upcoming">
+                                    <i class="fas fa-dumbbell"></i>
+                                </div>
+                                <div class="milestone-info">
+                                    <h4>Strength Goal</h4>
+                                    <p>Bench Press 110kg</p>
+                                </div>
+                                <div class="milestone-progress">
+                                    <div class="progress-text">80%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="milestone-item">
+                                <div class="milestone-icon upcoming">
+                                    <i class="fas fa-running"></i>
+                                </div>
+                                <div class="milestone-info">
+                                    <h4>Running Goal</h4>
+                                    <p>10K in 50 minutes</p>
+                                </div>
+                                <div class="milestone-progress">
+                                    <div class="progress-text">65%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="milestone-item">
+                                <div class="milestone-icon upcoming">
+                                    <i class="fas fa-weight"></i>
+                                </div>
+                                <div class="milestone-info">
+                                    <h4>Weight Goal</h4>
+                                    <p>Lose 2 more kg</p>
+                                </div>
+                                <div class="milestone-progress">
+                                    <div class="progress-text">40%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 40%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="milestone-item">
+                                <div class="milestone-icon achieved">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="milestone-info">
+                                    <h4>Consistency</h4>
+                                    <p>45-day streak achieved!</p>
+                                </div>
+                                <div class="milestone-progress">
+                                    <div class="progress-text">100%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Badge filters
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const filter = btn.textContent;
+                alert(`Filtering badges by: ${filter}`);
+            });
+        });
+
+        // Badge click
+        const badgeCards = document.querySelectorAll('.badge-card');
+        badgeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const badgeName = card.querySelector('.badge-name').textContent;
+                const isEarned = card.classList.contains('earned');
+                
+                if (isEarned) {
+                    alert(`You earned the "${badgeName}" badge! 🎉`);
+                } else {
+                    const badgeDesc = card.querySelector('.badge-desc').textContent;
+                    alert(`"${badgeName}" - ${badgeDesc}\n\nKeep working towards this achievement! 💪`);
+                }
+            });
+        });
+
+        // Leaderboard item click
+        const leaderboardItems = document.querySelectorAll('.leaderboard-item');
+        leaderboardItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const userName = item.querySelector('h4').textContent;
+                const userPoints = item.querySelector('.leaderboard-score').textContent;
+                alert(`Viewing ${userName}'s profile - ${userPoints} points this week`);
+            });
+        });
+
+        // Milestone click
+        const milestoneItems = document.querySelectorAll('.milestone-item');
+        milestoneItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const milestoneName = item.querySelector('h4').textContent;
+                const progress = item.querySelector('.progress-text').textContent;
+                alert(`${milestoneName} - ${progress} complete\n\nYou're making great progress!`);
+            });
+        });
+    </script>
+</body>
+</html>

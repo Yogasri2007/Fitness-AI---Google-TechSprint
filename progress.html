@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress - FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar (Same as dashboard) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sidebar-logo i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #f8fafc;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 0.8rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+        }
+
+        /* Header (Same as dashboard) */
+        .header {
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            width: 300px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Progress Content */
+        .progress-content {
+            padding: 2rem;
+        }
+
+        .progress-header {
+            margin-bottom: 2rem;
+        }
+
+        .progress-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-header p {
+            color: var(--gray);
+        }
+
+        .time-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .time-filter {
+            padding: 0.5rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .time-filter.active, .time-filter:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .progress-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .progress-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .progress-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .progress-icon.primary { background: var(--primary); }
+        .progress-icon.success { background: var(--success); }
+        .progress-icon.warning { background: var(--warning); }
+
+        .progress-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .progress-info p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .progress-value {
+            margin-left: auto;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .comparison-card {
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .comparison-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .comparison-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .comparison-stat {
+            text-align: center;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .change-positive { color: #4ade80; }
+        .change-negative { color: #ef4444; }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .progress-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .time-filters {
+                flex-wrap: wrap;
+            }
+
+            .comparison-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitTrack Pro</span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="profile.html" class="menu-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="workouts.html" class="menu-item">
+                <i class="fas fa-running"></i>
+                <span>Workouts</span>
+            </a>
+            <a href="progress.html" class="menu-item active">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </a>
+            <a href="chat.html" class="menu-item">
+                <i class="fas fa-comments"></i>
+                <span>Messages</span>
+            </a>
+            <a href="trainers.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>Trainers</span>
+            </a>
+            <a href="schedule.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Schedule</span>
+            </a>
+            <a href="achievements.html" class="menu-item">
+                <i class="fas fa-trophy"></i>
+                <span>Achievements</span>
+            </a>
+            <a href="gallery.html" class="menu-item">
+                <i class="fas fa-images"></i>
+                <span>Gallery</span>
+            </a>
+            <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search progress...">
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">JS</div>
+                    <div class="user-info">
+                        <h4>John Smith</h4>
+                        <p>Trainee</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Progress Content -->
+        <div class="progress-content">
+            <!-- Header -->
+            <div class="progress-header">
+                <h1>Your Progress Journey</h1>
+                <p>Track your fitness improvements and celebrate your achievements</p>
+            </div>
+
+            <!-- Time Filters -->
+            <div class="time-filters">
+                <button class="time-filter active">1 Week</button>
+                <button class="time-filter">1 Month</button>
+                <button class="time-filter">3 Months</button>
+                <button class="time-filter">6 Months</button>
+                <button class="time-filter">1 Year</button>
+            </div>
+
+            <!-- Progress Grid -->
+            <div class="progress-grid">
+                <!-- Left Column -->
+                <div class="left-column">
+                    <!-- Weight Progress -->
+                    <div class="progress-card">
+                        <div class="card-header">
+                            <h2>Weight Progress</h2>
+                            <span>Last 30 days</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-value">75 kg</div>
+                                <div class="metric-label">Current Weight</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value">-2.5 kg</div>
+                                <div class="metric-label">Total Lost</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value">0.6 kg</div>
+                                <div class="metric-label">Avg Weekly</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Workout Consistency -->
+                    <div class="progress-card">
+                        <div class="card-header">
+                            <h2>Workout Consistency</h2>
+                            <span>Monthly average</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="consistencyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-column">
+                    <!-- Progress Summary -->
+                    <div class="progress-card">
+                        <div class="card-header">
+                            <h2>Progress Summary</h2>
+                        </div>
+                        <div class="progress-list">
+                            <div class="progress-item">
+                                <div class="progress-icon primary">
+                                    <i class="fas fa-weight"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>Weight Loss</h4>
+                                    <p>2.5 kg in 30 days</p>
+                                </div>
+                                <div class="progress-value">-3.2%</div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-icon success">
+                                    <i class="fas fa-running"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>Endurance</h4>
+                                    <p>Running distance increased</p>
+                                </div>
+                                <div class="progress-value">+15%</div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-icon warning">
+                                    <i class="fas fa-dumbbell"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>Strength</h4>
+                                    <p>Bench press improved</p>
+                                </div>
+                                <div class="progress-value">+12%</div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-icon primary">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>Resting HR</h4>
+                                    <p>Heart health improved</p>
+                                </div>
+                                <div class="progress-value">-8 bpm</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Comparison -->
+                    <div class="comparison-card">
+                        <div class="comparison-header">
+                            <div class="comparison-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <h2>AI Progress Analysis</h2>
+                                <p>You're ahead of schedule! 🎉</p>
+                            </div>
+                        </div>
+                        <p>Based on your initial goals, you're progressing 23% faster than predicted. Keep up the great work!</p>
+                        <div class="comparison-stats">
+                            <div class="comparison-stat">
+                                <div class="metric-value">85%</div>
+                                <div class="metric-label">Goal Completion</div>
+                                <div class="stat-change change-positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    15% ahead
+                                </div>
+                            </div>
+                            <div class="comparison-stat">
+                                <div class="metric-value">92%</div>
+                                <div class="metric-label">Workout Consistency</div>
+                                <div class="stat-change change-positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    8% above avg
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Achievements -->
+                    <div class="progress-card">
+                        <div class="card-header">
+                            <h2>Recent Milestones</h2>
+                        </div>
+                        <div class="progress-list">
+                            <div class="progress-item">
+                                <div class="progress-icon success">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>5K Run Master</h4>
+                                    <p>Completed in 25:30</p>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-icon warning">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>30-Day Streak</h4>
+                                    <p>Perfect consistency</p>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-icon primary">
+                                    <i class="fas fa-dumbbell"></i>
+                                </div>
+                                <div class="progress-info">
+                                    <h4>Strength Goal</h4>
+                                    <p>Bench press: 80kg</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Time filters
+        const timeFilters = document.querySelectorAll('.time-filter');
+        timeFilters.forEach(filter => {
+            filter.addEventListener('click', () => {
+                timeFilters.forEach(f => f.classList.remove('active'));
+                filter.classList.add('active');
+            });
+        });
+
+        // Initialize Charts
+        const weightCtx = document.getElementById('weightChart').getContext('2d');
+        const weightChart = new Chart(weightCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan 1', 'Jan 8', 'Jan 15', 'Jan 22', 'Jan 29'],
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: [77.5, 76.8, 76.2, 75.7, 75.0],
+                    borderColor: '#4361ee',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        const consistencyCtx = document.getElementById('consistencyChart').getContext('2d');
+        const consistencyChart = new Chart(consistencyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Workout Minutes',
+                    data: [45, 60, 30, 75, 90, 45, 60],
+                    backgroundColor: [
+                        'rgba(67, 97, 238, 0.8)',
+                        'rgba(67, 97, 238, 0.8)',
+                        'rgba(67, 97, 238, 0.6)',
+                        'rgba(67, 97, 238, 0.8)',
+                        'rgba(67, 97, 238, 1)',
+                        'rgba(67, 97, 238, 0.8)',
+                        'rgba(67, 97, 238, 0.8)'
+                    ],
+                    borderColor: '#4361ee',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

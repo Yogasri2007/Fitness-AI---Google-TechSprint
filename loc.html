@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .floating-icons {
+            position: fixed;
+            bottom: 130px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .location-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 126, 95, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            animation: pulse 2s infinite;
+            text-decoration: none;
+            border: none;
+        }
+
+        .location-icon:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 12px 30px rgba(255, 126, 95, 0.6);
+        }
+
+        .location-icon:active {
+            transform: scale(0.95);
+        }
+
+        .location-icon i {
+            font-size: 28px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .location-icon:hover i {
+            transform: scale(1.2);
+        }
+
+        .location-tooltip {
+            position: absolute;
+            bottom: 85px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .location-icon:hover .location-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 126, 95, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(255, 126, 95, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 126, 95, 0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .floating-icons {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .location-icon {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-icons">
+        <a href="gym-fider.html" class="location-icon">
+            <i class="fas fa-map-marker-alt"></i>
+            <div class="location-tooltip">Find Nearby Gyms</div>
+        </a>
+    </div>
+
+    <script>
+        // Simple animation for page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const locationIcon = document.querySelector('.location-icon');
+            locationIcon.style.transform = 'scale(0)';
+            
+            setTimeout(() => {
+                locationIcon.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                locationIcon.style.transform = 'scale(1)';
+            }, 500);
+        });
+    </script>
+</body>
+</html>

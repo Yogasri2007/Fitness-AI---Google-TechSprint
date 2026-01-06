@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workout Tracker - FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitTrack Pro</span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="profile.html" class="menu-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="workouts.html" class="menu-item">
+                <i class="fas fa-running"></i>
+                <span>Workouts</span>
+            </a>
+            <a href="workout-tracker.html" class="menu-item active">
+                <i class="fas fa-video"></i>
+                <span>AI Tracker</span>
+            </a>
+            <a href="progress.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </a>
+            <a href="chat.html" class="menu-item">
+                <i class="fas fa-comments"></i>
+                <span>Messages</span>
+            </a>
+            <a href="trainers.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>Trainers</span>
+            </a>
+            <a href="schedule.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Schedule</span>
+            </a>
+            <a href="achievements.html" class="menu-item">
+                <i class="fas fa-trophy"></i>
+                <span>Achievements</span>
+            </a>
+            <a href="gallery.html" class="menu-item">
+                <i class="fas fa-images"></i>
+                <span>Gallery</span>
+            </a>
+            <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">JS</div>
+                    <div class="user-info">
+                        <h4>John Smith</h4>
+                        <p>Trainee</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Workout Tracker Content -->
+        <div class="tracker-content">
+            <!-- Header -->
+            <div class="tracker-header">
+                <h1>AI Workout Tracker</h1>
+                <p>Use hand gestures or voice commands to control your workout</p>
+            </div>
+
+            <!-- Main Tracking Area -->
+            <div class="tracking-container">
+                <!-- Left Panel - Camera & Controls -->
+                <div class="camera-panel">
+                    <div class="camera-container">
+                        <div class="camera-header">
+                            <h2>Live Camera Feed</h2>
+                            <div class="camera-status">
+                                <span class="status-indicator" id="cameraStatus">Offline</span>
+                            </div>
+                        </div>
+                        <div class="video-container">
+                            <video id="inputVideo" class="input_video" autoplay playsinline></video>
+                            <canvas id="outputCanvas" class="output_canvas"></canvas>
+                            <div class="camera-overlay">
+                                <div class="gesture-indicator" id="gestureIndicator">
+                                    <i class="fas fa-hand-paper"></i>
+                                    <span>Show your hand to begin</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="camera-controls">
+                            <button class="btn btn-primary" id="startCamera">
+                                <i class="fas fa-camera"></i>
+                                Start Camera
+                            </button>
+                            <button class="btn btn-outline" id="stopCamera" disabled>
+                                <i class="fas fa-stop"></i>
+                                Stop Camera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Voice Assistant -->
+                    <div class="voice-assistant">
+                        <div class="assistant-header">
+                            <h3>Voice Assistant</h3>
+                            <div class="assistant-status">
+                                <span class="status-indicator" id="voiceStatus">Ready</span>
+                            </div>
+                        </div>
+                        <div class="assistant-controls">
+                            <button class="btn btn-success" id="startListening">
+                                <i class="fas fa-microphone"></i>
+                                Start Listening
+                            </button>
+                            <button class="btn btn-outline" id="stopListening" disabled>
+                                <i class="fas fa-microphone-slash"></i>
+                                Stop Listening
+                            </button>
+                        </div>
+                        <div class="voice-feedback">
+                            <div class="voice-text" id="voiceText">
+                                Say "start workout", "stop", "finished", or "help"
+                            </div>
+                            <div class="volume-indicator" id="volumeIndicator">
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                                <div class="volume-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel - Workout Info & Gestures -->
+                <div class="info-panel">
+                    <!-- Current Workout -->
+                    <div class="workout-card">
+                        <div class="card-header">
+                            <h2>Current Workout</h2>
+                            <div class="workout-status" id="workoutStatus">Ready</div>
+                        </div>
+                        <div class="workout-info">
+                            <div class="workout-details">
+                                <h3 id="currentExercise">Full Body Strength</h3>
+                                <p id="workoutDescription">AI-powered workout tracking with gesture control</p>
+                                <div class="workout-stats">
+                                    <div class="stat">
+                                        <div class="stat-value" id="timer">00:00</div>
+                                        <div class="stat-label">Duration</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value" id="calories">0</div>
+                                        <div class="stat-label">Calories</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value" id="reps">0</div>
+                                        <div class="stat-label">Reps</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gesture Guide -->
+                    <div class="gesture-guide">
+                        <div class="card-header">
+                            <h2>Hand Gesture Controls</h2>
+                        </div>
+                        <div class="gestures-grid">
+                            <div class="gesture-item active" data-gesture="fist">
+                                <div class="gesture-icon">
+                                    <i class="fas fa-hand-rock"></i>
+                                </div>
+                                <div class="gesture-info">
+                                    <h4>Closed Fist</h4>
+                                    <p>Start Workout</p>
+                                </div>
+                            </div>
+                            <div class="gesture-item" data-gesture="open">
+                                <div class="gesture-icon">
+                                    <i class="fas fa-hand-paper"></i>
+                                </div>
+                                <div class="gesture-info">
+                                    <h4>Open Palm</h4>
+                                    <p>Stop/Pause</p>
+                                </div>
+                            </div>
+                            <div class="gesture-item" data-gesture="thumbs_up">
+                                <div class="gesture-icon">
+                                    <i class="fas fa-thumbs-up"></i>
+                                </div>
+                                <div class="gesture-info">
+                                    <h4>Thumbs Up</h4>
+                                    <p>Workout Finished</p>
+                                </div>
+                            </div>
+                            <div class="gesture-item" data-gesture="thumbs_down">
+                                <div class="gesture-icon">
+                                    <i class="fas fa-thumbs-down"></i>
+                                </div>
+                                <div class="gesture-info">
+                                    <h4>Thumbs Down</h4>
+                                    <p>Need Trainer Help</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Voice Commands -->
+                    <div class="voice-commands">
+                        <div class="card-header">
+                            <h2>Voice Commands</h2>
+                        </div>
+                        <div class="commands-list">
+                            <div class="command-item">
+                                <div class="command-icon">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                                <div class="command-info">
+                                    <h4>"Start workout"</h4>
+                                    <p>Begin your exercise session</p>
+                                </div>
+                            </div>
+                            <div class="command-item">
+                                <div class="command-icon">
+                                    <i class="fas fa-stop"></i>
+                                </div>
+                                <div class="command-info">
+                                    <h4>"Stop" or "Pause"</h4>
+                                    <p>Stop the current workout</p>
+                                </div>
+                            </div>
+                            <div class="command-item">
+                                <div class="command-icon">
+                                    <i class="fas fa-flag-checkered"></i>
+                                </div>
+                                <div class="command-info">
+                                    <h4>"Finished" or "Done"</h4>
+                                    <p>Complete your workout</p>
+                                </div>
+                            </div>
+                            <div class="command-item">
+                                <div class="command-icon">
+                                    <i class="fas fa-hands-helping"></i>
+                                </div>
+                                <div class="command-info">
+                                    <h4>"Help" or "Trainer"</h4>
+                                    <p>Request trainer assistance</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="activity-log">
+                <div class="card-header">
+                    <h2>Workout Activity Log</h2>
+                    <button class="btn btn-outline" id="clearLog">
+                        <i class="fas fa-trash"></i>
+                        Clear Log
+                    </button>
+                </div>
+                <div class="log-entries" id="activityLog">
+                    <div class="log-entry">
+                        <div class="log-time">14:30</div>
+                        <div class="log-message">Workout tracker initialized. Ready for gesture or voice commands.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trainer Help Modal -->
+    <div class="modal" id="trainerHelpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Trainer Assistance Requested</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="trainer-contact">
+                    <div class="trainer-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="trainer-info">
+                        <h4>Sarah Miller</h4>
+                        <p>Your assigned trainer has been notified</p>
+                    </div>
+                </div>
+                <div class="help-options">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-video"></i>
+                        Video Call
+                    </button>
+                    <button class="btn btn-outline">
+                        <i class="fas fa-comment"></i>
+                        Message
+                    </button>
+                    <button class="btn btn-outline">
+                        <i class="fas fa-phone"></i>
+                        Voice Call
+                    </button>
+                </div>
+                <div class="estimated-time">
+                    <i class="fas fa-clock"></i>
+                    Estimated response time: 2-5 minutes
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sidebar-logo i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #f8fafc;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 0.8rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            width: 300px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Tracker Content */
+        .tracker-content {
+            padding: 2rem;
+        }
+
+        .tracker-header {
+            margin-bottom: 2rem;
+        }
+
+        .tracker-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .tracker-header p {
+            color: var(--gray);
+        }
+
+        .tracking-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Camera Panel */
+        .camera-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .camera-container, .voice-assistant {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+
+        .camera-header, .assistant-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .camera-header h2, .assistant-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-indicator.offline {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .status-indicator.ready {
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--success);
+        }
+
+        .status-indicator.listening {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .status-indicator.active {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+
+        .input_video, .output_canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
+        .gesture-indicator {
+            text-align: center;
+            color: white;
+        }
+
+        .gesture-indicator i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .camera-controls, .assistant-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #22c55e;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .voice-feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .voice-text {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .volume-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .volume-bar {
+            width: 4px;
+            background: var(--gray);
+            border-radius: 2px;
+            transition: all 0.1s ease;
+        }
+
+        .volume-bar.active {
+            background: var(--primary);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .workout-card, .gesture-guide, .voice-commands {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .workout-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--success);
+        }
+
+        .workout-status.active {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .workout-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .gestures-grid, .commands-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .gesture-item, .command-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gesture-item:hover, .command-item:hover {
+            background: #f8fafc;
+        }
+
+        .gesture-item.active {
+            background: rgba(67, 97, 238, 0.1);
+            border: 2px solid var(--primary);
+        }
+
+        .gesture-icon, .command-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .gesture-icon {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .command-icon {
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--success);
+        }
+
+        .gesture-info h4, .command-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .gesture-info p, .command-info p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* Activity Log */
+        .activity-log {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+
+        .log-entries {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            min-width: 60px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .log-message {
+            flex: 1;
+            color: var(--gray);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .trainer-contact {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .trainer-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .help-options {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .help-options .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .estimated-time {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .tracking-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .camera-controls, .assistant-controls {
+                flex-direction: column;
+            }
+
+            .help-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script>
+        // Global variables
+        let cameraStream = null;
+        let hands = null;
+        let recognition = null;
+        let workoutTimer = null;
+        let workoutStartTime = null;
+        let isWorkoutActive = false;
+        let repCount = 0;
+        let calorieCount = 0;
+
+        // DOM Elements
+        const videoElement = document.getElementById('inputVideo');
+        const canvasElement = document.getElementById('outputCanvas');
+        const canvasCtx = canvasElement.getContext('2d');
+        const startCameraBtn = document.getElementById('startCamera');
+        const stopCameraBtn = document.getElementById('stopCamera');
+        const startListeningBtn = document.getElementById('startListening');
+        const stopListeningBtn = document.getElementById('stopListening');
+        const cameraStatus = document.getElementById('cameraStatus');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceText = document.getElementById('voiceText');
+        const volumeIndicator = document.getElementById('volumeIndicator');
+        const workoutStatus = document.getElementById('workoutStatus');
+        const timerElement = document.getElementById('timer');
+        const caloriesElement = document.getElementById('calories');
+        const repsElement = document.getElementById('reps');
+        const activityLog = document.getElementById('activityLog');
+        const trainerHelpModal = document.getElementById('trainerHelpModal');
+        const closeModal = document.getElementById('closeModal');
+        const clearLogBtn = document.getElementById('clearLog');
+        const gestureIndicator = document.getElementById('gestureIndicator');
+
+        // Initialize MediaPipe Hands
+        function initializeHands() {
+            hands = new Hands({
+                locateFile: (file) => {
+                    return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                }
+            });
+
+            hands.setOptions({
+                maxNumHands: 1,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.5,
+                minTrackingConfidence: 0.5
+            });
+
+            hands.onResults(onHandResults);
+        }
+
+        // Handle hand detection results
+        function onHandResults(results) {
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                // Draw hand landmarks
+                for (const landmarks of results.multiHandLandmarks) {
+                    drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {
+                        color: '#00FF00',
+                        lineWidth: 2
+                    });
+                    drawLandmarks(canvasCtx, landmarks, {
+                        color: '#FF0000',
+                        lineWidth: 1,
+                        radius: 3
+                    });
+                }
+
+                // Detect gestures
+                const gesture = detectGesture(results.multiHandLandmarks[0]);
+                handleGesture(gesture);
+                
+                // Update gesture indicator
+                updateGestureIndicator(gesture);
+            } else {
+                updateGestureIndicator('none');
+            }
+
+            canvasCtx.restore();
+        }
+
+        // Detect specific hand gestures
+        function detectGesture(landmarks) {
+            // Get key points
+            const thumbTip = landmarks[4];
+            const indexTip = landmarks[8];
+            const middleTip = landmarks[12];
+            const ringTip = landmarks[16];
+            const pinkyTip = landmarks[20];
+            const wrist = landmarks[0];
+
+            // Calculate distances for gesture detection
+            const thumbIndexDist = calculateDistance(thumbTip, indexTip);
+            const thumbMiddleDist = calculateDistance(thumbTip, middleTip);
+            const thumbRingDist = calculateDistance(thumbTip, ringTip);
+            const thumbPinkyDist = calculateDistance(thumbTip, pinkyTip);
+
+            // Closed fist detection (all fingers closed)
+            if (thumbIndexDist < 0.1 && thumbMiddleDist < 0.1 && thumbRingDist < 0.1 && thumbPinkyDist < 0.1) {
+                return 'fist';
+            }
+
+            // Open palm detection (all fingers extended)
+            if (thumbIndexDist > 0.2 && thumbMiddleDist > 0.2 && thumbRingDist > 0.2 && thumbPinkyDist > 0.2) {
+                return 'open';
+            }
+
+            // Thumbs up detection (thumb extended, other fingers closed)
+            if (thumbIndexDist > 0.15 && thumbMiddleDist < 0.1 && thumbRingDist < 0.1 && thumbPinkyDist < 0.1) {
+                return 'thumbs_up';
+            }
+
+            // Thumbs down detection (thumb down, other fingers closed)
+            if (thumbTip.y > wrist.y && thumbMiddleDist < 0.1 && thumbRingDist < 0.1 && thumbPinkyDist < 0.1) {
+                return 'thumbs_down';
+            }
+
+            return 'unknown';
+        }
+
+        // Calculate distance between two points
+        function calculateDistance(point1, point2) {
+            return Math.sqrt(
+                Math.pow(point1.x - point2.x, 2) + 
+                Math.pow(point1.y - point2.y, 2) + 
+                Math.pow(point1.z - point2.z, 2)
+            );
+        }
+
+        // Handle detected gestures
+        function handleGesture(gesture) {
+            switch (gesture) {
+                case 'fist':
+                    startWorkout();
+                    break;
+                case 'open':
+                    stopWorkout();
+                    break;
+                case 'thumbs_up':
+                    finishWorkout();
+                    break;
+                case 'thumbs_down':
+                    requestTrainerHelp();
+                    break;
+            }
+        }
+
+        // Update gesture indicator
+        function updateGestureIndicator(gesture) {
+            const icon = gestureIndicator.querySelector('i');
+            const text = gestureIndicator.querySelector('span');
+
+            switch (gesture) {
+                case 'fist':
+                    icon.className = 'fas fa-hand-rock';
+                    text.textContent = 'Workout Started!';
+                    gestureIndicator.style.color = '#4ade80';
+                    break;
+                case 'open':
+                    icon.className = 'fas fa-hand-paper';
+                    text.textContent = 'Workout Stopped';
+                    gestureIndicator.style.color = '#f59e0b';
+                    break;
+                case 'thumbs_up':
+                    icon.className = 'fas fa-thumbs-up';
+                    text.textContent = 'Workout Finished!';
+                    gestureIndicator.style.color = '#4361ee';
+                    break;
+                case 'thumbs_down':
+                    icon.className = 'fas fa-thumbs-down';
+                    text.textContent = 'Trainer Help Requested';
+                    gestureIndicator.style.color = '#ef4444';
+                    break;
+                default:
+                    icon.className = 'fas fa-hand-paper';
+                    text.textContent = 'Show your hand to begin';
+                    gestureIndicator.style.color = 'white';
+            }
+        }
+
+        // Workout control functions
+        function startWorkout() {
+            if (!isWorkoutActive) {
+                isWorkoutActive = true;
+                workoutStartTime = new Date();
+                workoutStatus.textContent = 'Active';
+                workoutStatus.className = 'workout-status active';
+                
+                // Start timer
+                workoutTimer = setInterval(updateTimer, 1000);
+                
+                // Add log entry
+                addLogEntry('Workout started via hand gesture');
+                
+                // Speak confirmation
+                speak('Workout started! Good luck!');
+            }
+        }
+
+        function stopWorkout() {
+            if (isWorkoutActive) {
+                isWorkoutActive = false;
+                workoutStatus.textContent = 'Paused';
+                workoutStatus.className = 'workout-status';
+                
+                // Stop timer
+                clearInterval(workoutTimer);
+                
+                // Add log entry
+                addLogEntry('Workout paused via hand gesture');
+                
+                // Speak confirmation
+                speak('Workout paused');
+            }
+        }
+
+        function finishWorkout() {
+            if (isWorkoutActive) {
+                isWorkoutActive = false;
+                workoutStatus.textContent = 'Completed';
+                workoutStatus.className = 'workout-status';
+                
+                // Stop timer
+                clearInterval(workoutTimer);
+                
+                // Calculate final stats
+                const duration = Math.floor((new Date() - workoutStartTime) / 1000);
+                const calories = Math.floor(duration * 0.1); // Simple calorie calculation
+                
+                // Add log entry
+                addLogEntry(`Workout completed! Duration: ${formatTime(duration)}, Calories: ${calories}`);
+                
+                // Speak confirmation
+                speak('Workout finished! Great job!');
+                
+                // Reset for next workout
+                setTimeout(() => {
+                    timerElement.textContent = '00:00';
+                    caloriesElement.textContent = '0';
+                    repsElement.textContent = '0';
+                    workoutStatus.textContent = 'Ready';
+                }, 3000);
+            }
+        }
+
+        function requestTrainerHelp() {
+            // Show trainer help modal
+            trainerHelpModal.classList.add('active');
+            
+            // Add log entry
+            addLogEntry('Trainer assistance requested via hand gesture');
+            
+            // Speak confirmation
+            speak('Trainer help requested. Your trainer has been notified.');
+            
+            // Simulate trainer notification
+            setTimeout(() => {
+                addLogEntry('Trainer Sarah Miller: I see you need help. Connecting now...');
+            }, 2000);
+        }
+
+        // Timer functions
+        function updateTimer() {
+            if (workoutStartTime) {
+                const currentTime = new Date();
+                const elapsed = Math.floor((currentTime - workoutStartTime) / 1000);
+                timerElement.textContent = formatTime(elapsed);
+                
+                // Update calories (simple calculation: ~10 cal per minute)
+                calorieCount = Math.floor(elapsed * 0.1667);
+                caloriesElement.textContent = calorieCount;
+                
+                // Simulate rep counting (1 rep every 3 seconds)
+                if (elapsed % 3 === 0) {
+                    repCount++;
+                    repsElement.textContent = repCount;
+                }
+            }
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Voice recognition setup
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = function() {
+                    voiceStatus.textContent = 'Listening';
+                    voiceStatus.className = 'status-indicator listening';
+                    startListeningBtn.disabled = true;
+                    stopListeningBtn.disabled = false;
+                    voiceText.textContent = 'Listening... Speak now';
+                };
+
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+
+                    voiceText.textContent = finalTranscript || interimTranscript;
+                    
+                    // Process voice commands
+                    if (finalTranscript) {
+                        processVoiceCommand(finalTranscript.toLowerCase());
+                    }
+
+                    // Update volume indicator
+                    updateVolumeIndicator();
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    voiceText.textContent = 'Error: ' + event.error;
+                };
+
+                recognition.onend = function() {
+                    voiceStatus.textContent = 'Ready';
+                    voiceStatus.className = 'status-indicator ready';
+                    startListeningBtn.disabled = false;
+                    stopListeningBtn.disabled = true;
+                    voiceText.textContent = 'Say "start workout", "stop", "finished", or "help"';
+                    
+                    // Reset volume indicator
+                    resetVolumeIndicator();
+                };
+            } else {
+                voiceText.textContent = 'Speech recognition not supported in this browser';
+                startListeningBtn.disabled = true;
+            }
+        }
+
+        // Process voice commands
+        function processVoiceCommand(command) {
+            if (command.includes('start') || command.includes('begin')) {
+                startWorkout();
+                speak('Starting workout now');
+            } else if (command.includes('stop') || command.includes('pause')) {
+                stopWorkout();
+                speak('Workout stopped');
+            } else if (command.includes('finish') || command.includes('done') || command.includes('complete')) {
+                finishWorkout();
+                speak('Workout completed');
+            } else if (command.includes('help') || command.includes('trainer')) {
+                requestTrainerHelp();
+                speak('Requesting trainer assistance');
+            } else if (command.includes('rep') || command.includes('count')) {
+                repCount++;
+                repsElement.textContent = repCount;
+                addLogEntry(`Rep counted via voice: ${repCount}`);
+                speak(`Rep ${repCount} counted`);
+            }
+        }
+
+        // Text-to-speech function
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Volume indicator animation
+        function updateVolumeIndicator() {
+            const bars = volumeIndicator.querySelectorAll('.volume-bar');
+            bars.forEach(bar => {
+                const isActive = Math.random() > 0.3;
+                bar.classList.toggle('active', isActive);
+            });
+        }
+
+        function resetVolumeIndicator() {
+            const bars = volumeIndicator.querySelectorAll('.volume-bar');
+            bars.forEach(bar => bar.classList.remove('active'));
+        }
+
+        // Activity log functions
+        function addLogEntry(message) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `
+                <div class="log-time">${timeString}</div>
+                <div class="log-message">${message}</div>
+            `;
+
+            activityLog.appendChild(logEntry);
+            activityLog.scrollTop = activityLog.scrollHeight;
+        }
+
+        // Camera control functions
+        async function startCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 }
+                });
+
+                videoElement.srcObject = cameraStream;
+                
+                // Set canvas dimensions to match video
+                videoElement.onloadedmetadata = () => {
+                    canvasElement.width = videoElement.videoWidth;
+                    canvasElement.height = videoElement.videoHeight;
+                };
+
+                cameraStatus.textContent = 'Active';
+                cameraStatus.className = 'status-indicator active';
+                startCameraBtn.disabled = true;
+                stopCameraBtn.disabled = false;
+
+                // Start hand detection
+                const camera = new Camera(videoElement, {
+                    onFrame: async () => {
+                        await hands.send({ image: videoElement });
+                    },
+                    width: 640,
+                    height: 480
+                });
+                camera.start();
+
+                addLogEntry('Camera started - Hand gesture detection active');
+
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                addLogEntry('Error: Could not access camera');
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+
+            videoElement.srcObject = null;
+            cameraStatus.textContent = 'Offline';
+            cameraStatus.className = 'status-indicator offline';
+            startCameraBtn.disabled = false;
+            stopCameraBtn.disabled = true;
+
+            addLogEntry('Camera stopped');
+        }
+
+        // Event Listeners
+        startCameraBtn.addEventListener('click', startCamera);
+        stopCameraBtn.addEventListener('click', stopCamera);
+
+        startListeningBtn.addEventListener('click', () => {
+            if (recognition) {
+                recognition.start();
+            }
+        });
+
+        stopListeningBtn.addEventListener('click', () => {
+            if (recognition) {
+                recognition.stop();
+            }
+        });
+
+        closeModal.addEventListener('click', () => {
+            trainerHelpModal.classList.remove('active');
+        });
+
+        clearLogBtn.addEventListener('click', () => {
+            activityLog.innerHTML = `
+                <div class="log-entry">
+                    <div class="log-time">${new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' })}</div>
+                    <div class="log-message">Activity log cleared</div>
+                </div>
+            `;
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (event) => {
+            if (event.target === trainerHelpModal) {
+                trainerHelpModal.classList.remove('active');
+            }
+        });
+
+        // Mobile menu toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Initialize everything when page loads
+        window.addEventListener('load', () => {
+            initializeHands();
+            initializeVoiceRecognition();
+            addLogEntry('AI Workout Tracker initialized successfully');
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (cameraStream) {
+                stopCamera();
+            }
+            if (recognition) {
+                recognition.stop();
+            }
+            if (workoutTimer) {
+                clearInterval(workoutTimer);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Nearby Gyms - FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .location-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .location-input {
+            flex-grow: 1;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .location-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .location-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .location-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .location-btn:active {
+            transform: translateY(0);
+        }
+
+        .location-btn.secondary {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            box-shadow: 0 4px 15px rgba(255, 126, 95, 0.3);
+        }
+
+        .location-btn.secondary:hover {
+            box-shadow: 0 7px 20px rgba(255, 126, 95, 0.4);
+        }
+
+        .map-container {
+            height: 400px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .map-placeholder {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            color: #4a5568;
+        }
+
+        .map-placeholder i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .gyms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .gym-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .gym-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .gym-image {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .gym-info {
+            padding: 25px;
+        }
+
+        .gym-name {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gym-address {
+            color: #718096;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .gym-distance {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gym-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f6ad55;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .gym-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .action-btn.primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-btn.secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        .action-btn.secondary:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #4a5568;
+        }
+
+        .loading i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        .error {
+            text-align: center;
+            padding: 30px;
+            background: #fed7d7;
+            color: #c53030;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #c53030;
+        }
+
+        .success {
+            text-align: center;
+            padding: 20px;
+            background: #c6f6d5;
+            color: #2d7d32;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #2d7d32;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .location-controls {
+                flex-direction: column;
+            }
+            
+            .gyms-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .back-btn {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 20px;
+                align-self: flex-start;
+                width: fit-content;
+            }
+            
+            .gym-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="dashboard.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to App
+            </a>
+            <h1><i class="fas fa-dumbbell"></i> Find Nearby Gyms</h1>
+            <p>Discover the best fitness centers in your area using your location or address</p>
+        </div>
+        
+        <div class="content">
+            <div class="location-controls">
+                <input type="text" class="location-input" id="locationInput" placeholder="Enter your address, city, or zip code">
+                <button class="location-btn" id="searchLocationBtn">
+                    <i class="fas fa-search-location"></i> Search Gyms
+                </button>
+                <button class="location-btn secondary" id="currentLocationBtn">
+                    <i class="fas fa-location-arrow"></i> Use My Location
+                </button>
+            </div>
+            
+            <div class="map-container">
+                <div class="map-placeholder" id="mapPlaceholder">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <p>Enter your location to find nearby gyms</p>
+                    <p style="font-size: 14px; margin-top: 10px; color: #718096;">
+                        Gyms will appear here after searching
+                    </p>
+                </div>
+            </div>
+            
+            <div id="gymsResults">
+                <div class="loading" id="loadingMessage" style="display: none;">
+                    <i class="fas fa-spinner"></i>
+                    <p>Searching for nearby gyms...</p>
+                    <p style="font-size: 14px; color: #718096; margin-top: 10px;">
+                        Scanning your area for the best fitness centers
+                    </p>
+                </div>
+                <div class="error" id="errorMessage" style="display: none;"></div>
+                <div class="success" id="successMessage" style="display: none;"></div>
+                <div id="gymsContainer" class="gyms-container">
+                    <!-- Gym cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const currentLocationBtn = document.getElementById('currentLocationBtn');
+        const searchLocationBtn = document.getElementById('searchLocationBtn');
+        const locationInput = document.getElementById('locationInput');
+        const gymsContainer = document.getElementById('gymsContainer');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const mapPlaceholder = document.getElementById('mapPlaceholder');
+
+        // Event Listeners
+        currentLocationBtn.addEventListener('click', getCurrentLocation);
+        searchLocationBtn.addEventListener('click', searchByAddress);
+
+        // Allow Enter key to trigger search
+        locationInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchByAddress();
+            }
+        });
+
+        // Get user's current location
+        function getCurrentLocation() {
+            if (!navigator.geolocation) {
+                showError("Geolocation is not supported by this browser. Please use the address search instead.");
+                return;
+            }
+
+            showLoading();
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    const { latitude, longitude } = position.coords;
+                    showSuccess(`Found your location! Searching for gyms nearby...`);
+                    findNearbyGyms(latitude, longitude);
+                    updateMapPlaceholder(latitude, longitude, 'Your Location');
+                },
+                error => {
+                    let errorMsg = "Unable to retrieve your location. ";
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg += "Please allow location access to find nearby gyms, or use the address search.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg += "Location information is unavailable. Please try the address search.";
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg += "Location request timed out. Please try again or use address search.";
+                            break;
+                        default:
+                            errorMsg += "An unknown error occurred. Please use the address search.";
+                    }
+                    showError(errorMsg);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        // Search gyms by address
+        function searchByAddress() {
+            const address = locationInput.value.trim();
+            if (!address) {
+                showError("Please enter an address, city, or zip code to search for gyms.");
+                return;
+            }
+
+            showLoading();
+            showSuccess(`Searching for gyms near: "${address}"`);
+            
+            // In a real implementation, you would use a geocoding service here
+            // For this example, we'll simulate geocoding with a timeout
+            setTimeout(() => {
+                // Mock coordinates for demonstration - different cities for variety
+                const addresses = {
+                    'new york': [40.7128, -74.0060],
+                    'los angeles': [34.0522, -118.2437],
+                    'chicago': [41.8781, -87.6298],
+                    'miami': [25.7617, -80.1918],
+                    'london': [51.5074, -0.1278],
+                    'toronto': [43.6532, -79.3832]
+                };
+                
+                let mockLatitude = 40.7128; // Default: New York
+                let mockLongitude = -74.0060;
+                
+                // Check if input matches any known city
+                const lowerAddress = address.toLowerCase();
+                for (const [city, coords] of Object.entries(addresses)) {
+                    if (lowerAddress.includes(city)) {
+                        mockLatitude = coords[0];
+                        mockLongitude = coords[1];
+                        break;
+                    }
+                }
+                
+                findNearbyGyms(mockLatitude, mockLongitude);
+                updateMapPlaceholder(mockLatitude, mockLongitude, address);
+            }, 1500);
+        }
+
+        // Find nearby gyms based on coordinates
+        function findNearbyGyms(latitude, longitude) {
+            // In a real implementation, you would call your backend API
+            // or a third-party service like Google Places API
+            
+            // For this example, we'll use mock data
+            setTimeout(() => {
+                const mockGyms = generateMockGyms(latitude, longitude);
+                displayGyms(mockGyms);
+            }, 2000);
+        }
+
+        // Generate mock gym data for demonstration
+        function generateMockGyms(userLat, userLng) {
+            const gymNames = [
+                "FitZone Gym", "PowerHouse Fitness", "Elite Training Center",
+                "Body Sculpt Gym", "Iron Paradise", "Peak Performance",
+                "Muscle Factory", "Flex Appeal", "Strength Sanctuary",
+                "Urban Fitness Club", "Pro Fitness Center", "Total Body Gym"
+            ];
+            
+            const gymIcons = [
+                "fas fa-dumbbell", "fas fa-running", "fas fa-bicycle",
+                "fas fa-fire", "fas fa-bolt", "fas fa-mountain"
+            ];
+            
+            const gymColors = [
+                "#667eea", "#764ba2", "#f093fb", "#f5576c", "#4facfe", "#00f2fe",
+                "#43e97b", "#38f9d7", "#fa709a", "#fee140", "#a8edea", "#fed6e3"
+            ];
+            
+            const gyms = [];
+            
+            // Generate 8-12 random gyms
+            const numGyms = Math.floor(Math.random() * 5) + 8;
+            
+            for (let i = 0; i < numGyms; i++) {
+                // Generate random coordinates within ~10km radius
+                const radius = 10; // km
+                const randomDistance = Math.random() * radius;
+                const randomAngle = Math.random() * 2 * Math.PI;
+                
+                // Convert distance to latitude/longitude offsets
+                const latOffset = (randomDistance / 111) * Math.cos(randomAngle);
+                const lngOffset = (randomDistance / (111 * Math.cos(userLat * Math.PI / 180))) * Math.sin(randomAngle);
+                
+                const gymLat = userLat + latOffset;
+                const gymLng = userLng + lngOffset;
+                
+                // Calculate distance
+                const distance = calculateDistance(userLat, userLng, gymLat, gymLng);
+                
+                const gymName = gymNames[Math.floor(Math.random() * gymNames.length)];
+                const gymIcon = gymIcons[Math.floor(Math.random() * gymIcons.length)];
+                const gymColor = gymColors[Math.floor(Math.random() * gymColors.length)];
+                
+                gyms.push({
+                    id: i,
+                    name: gymName,
+                    address: `${Math.floor(Math.random() * 9000) + 1000} Fitness St, Gym City, State`,
+                    distance: distance,
+                    rating: (Math.random() * 2 + 3).toFixed(1), // Random rating between 3.0 and 5.0
+                    icon: gymIcon,
+                    color: gymColor,
+                    lat: gymLat,
+                    lng: gymLng,
+                    phone: `+1 (555) ${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`,
+                    hours: "5:00 AM - 11:00 PM",
+                    amenities: ["Cardio", "Weights", "Yoga", "Pool", "Sauna"].slice(0, 3 + Math.floor(Math.random() * 2))
+                });
+            }
+            
+            // Sort by distance
+            return gyms.sort((a, b) => a.distance - b.distance);
+        }
+
+        // Calculate distance between two coordinates using Haversine formula
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            const distance = R * c;
+            return distance;
+        }
+
+        // Display gyms in the UI
+        function displayGyms(gyms) {
+            hideLoading();
+            
+            if (gyms.length === 0) {
+                showError("No gyms found in your area. Try expanding your search radius or try a different location.");
+                return;
+            }
+            
+            showSuccess(`Found ${gyms.length} gyms near you!`);
+            gymsContainer.innerHTML = '';
+            
+            gyms.forEach(gym => {
+                const gymCard = document.createElement('div');
+                gymCard.className = 'gym-card';
+                
+                // Generate Google Maps URL for directions
+                const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${gym.lat},${gym.lng}&travelmode=driving`;
+                
+                gymCard.innerHTML = `
+                    <div class="gym-image" style="background: linear-gradient(135deg, ${gym.color}, ${gym.color}dd);">
+                        <i class="${gym.icon}"></i>
+                    </div>
+                    <div class="gym-info">
+                        <div class="gym-name">
+                            <span>${gym.name}</span>
+                            <div class="gym-rating">
+                                <i class="fas fa-star"></i> ${gym.rating}
+                            </div>
+                        </div>
+                        <p class="gym-address"><i class="fas fa-map-marker-alt"></i> ${gym.address}</p>
+                        <p class="gym-distance"><i class="fas fa-road"></i> ${gym.distance.toFixed(1)} km away</p>
+                        <p style="color: #718096; font-size: 14px; margin-bottom: 15px;">
+                            <i class="fas fa-clock"></i> ${gym.hours} • 
+                            <i class="fas fa-dumbbell"></i> ${gym.amenities.join(', ')}
+                        </p>
+                        <div class="gym-actions">
+                            <a href="${mapsUrl}" target="_blank" class="action-btn primary">
+                                <i class="fas fa-directions"></i> Open in Google Maps
+                            </a>
+                            <button class="action-btn secondary" onclick="viewGymDetails(${gym.id})">
+                                <i class="fas fa-info-circle"></i> More Info
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                gymsContainer.appendChild(gymCard);
+            });
+        }
+
+        // Update map placeholder with coordinates
+        function updateMapPlaceholder(lat, lng, locationName) {
+            mapPlaceholder.innerHTML = `
+                <i class="fas fa-map-marked-alt"></i>
+                <p>Showing gyms near: <strong>${locationName}</strong></p>
+                <p style="font-size: 14px; margin-top: 5px; color: #718096;">
+                    Coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}
+                </p>
+                <p style="font-size: 14px; margin-top: 10px; color: #718096;">
+                    In a real app, this would display an interactive map with gym locations
+                </p>
+            `;
+        }
+
+        // View gym details
+        function viewGymDetails(gymId) {
+            const gymDetails = [
+                "24/7 Access • Personal Training • Group Classes",
+                "Luxury Facilities • Swimming Pool • Spa",
+                "Budget Friendly • Open Late • Free Parking",
+                "Premium Equipment • Nutrition Counseling",
+                "Family Friendly • Kids Area • Cafe",
+                "CrossFit Box • Functional Training • Competition Ready"
+            ];
+            
+            const randomDetail = gymDetails[Math.floor(Math.random() * gymDetails.length)];
+            alert(`🏋️ ${gymNames[gymId % gymNames.length]}\n\n📍 Features: ${randomDetail}\n\n📞 Call: +1 (555) 123-4567\n\n💡 Tip: Click 'Open in Google Maps' for directions!`);
+        }
+
+        // Utility functions
+        function showLoading() {
+            loadingMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            gymsContainer.innerHTML = '';
+        }
+
+        function hideLoading() {
+            loadingMessage.style.display = 'none';
+        }
+
+        function showError(message) {
+            hideLoading();
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+            gymsContainer.innerHTML = '';
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+
+        // Initialize with some sample data on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Pre-fill with a sample city for demo purposes
+            locationInput.placeholder = "e.g., New York, Los Angeles, London...";
+        });
+    </script>
+</body>
+</html>

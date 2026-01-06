@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainers - FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sidebar-logo i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #f8fafc;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 0.8rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            width: 300px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Trainers Content */
+        .trainers-content {
+            padding: 2rem;
+        }
+
+        .trainers-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .trainers-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .trainer-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .trainers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .trainer-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .trainer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .trainer-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, #4361ee, #4cc9f0);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .trainer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .trainer-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .trainer-specialty {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .trainer-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .rating-stars {
+            color: gold;
+        }
+
+        .rating-value {
+            font-weight: 600;
+        }
+
+        .trainer-content {
+            padding: 1.5rem;
+        }
+
+        .trainer-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .trainer-stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .trainer-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .skill-tag {
+            padding: 0.3rem 0.8rem;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .trainer-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #22c55e;
+        }
+
+        .assigned-trainer {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .assigned-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .assigned-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .badge {
+            background: var(--success);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .assigned-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .trainer-profile {
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 0 auto 1rem;
+            border: 4px solid #fef3c7;
+        }
+
+        .next-session {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .session-time {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .assigned-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .trainers-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .trainers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trainer-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .trainer-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitTrack Pro</span>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="profile.html" class="menu-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="workouts.html" class="menu-item">
+                <i class="fas fa-running"></i>
+                <span>Workouts</span>
+            </a>
+            <a href="progress.html" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </a>
+            <a href="chat.html" class="menu-item">
+                <i class="fas fa-comments"></i>
+                <span>Messages</span>
+            </a>
+            <a href="trainers.html" class="menu-item active">
+                <i class="fas fa-users"></i>
+                <span>Trainers</span>
+            </a>
+            <a href="schedule.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Schedule</span>
+            </a>
+            <a href="achievements.html" class="menu-item">
+                <i class="fas fa-trophy"></i>
+                <span>Achievements</span>
+            </a>
+            <a href="gallery.html" class="menu-item">
+                <i class="fas fa-images"></i>
+                <span>Gallery</span>
+            </a>
+            <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search trainers...">
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">JS</div>
+                    <div class="user-info">
+                        <h4>John Smith</h4>
+                        <p>Trainee</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Trainers Content -->
+        <div class="trainers-content">
+            <!-- Header -->
+            <div class="trainers-header">
+                <h1>Find Your Perfect Trainer</h1>
+                <button class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Find Match
+                </button>
+            </div>
+
+            <!-- Assigned Trainer -->
+            <div class="assigned-trainer">
+                <div class="assigned-header">
+                    <h2>Your Assigned Trainer</h2>
+                    <span class="badge">Active</span>
+                </div>
+                <div class="assigned-content">
+                    <div class="trainer-profile">
+                        <div class="profile-avatar">SM</div>
+                        <h3>Sarah Miller</h3>
+                        <p>Certified Personal Trainer</p>
+                        <div class="trainer-rating">
+                            <div class="rating-stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="rating-value">4.9</span>
+                            <span class="rating-count">(128 reviews)</span>
+                        </div>
+                    </div>
+                    <div class="trainer-details">
+                        <p>Sarah specializes in strength training and weight loss programs. With 8 years of experience, she has helped over 200 clients achieve their fitness goals.</p>
+                        <div class="trainer-skills">
+                            <span class="skill-tag">Strength Training</span>
+                            <span class="skill-tag">Weight Loss</span>
+                            <span class="skill-tag">Nutrition</span>
+                            <span class="skill-tag">Rehabilitation</span>
+                        </div>
+                        <div class="next-session">
+                            <div class="session-time">Next Session: Tomorrow, 10:00 AM</div>
+                            <p>45-minute personal training session focusing on upper body strength</p>
+                        </div>
+                        <div class="trainer-actions" style="margin-top: 1.5rem;">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-comment"></i>
+                                Message
+                            </button>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-calendar"></i>
+                                Reschedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="trainer-filters">
+                <button class="filter-btn active">All Trainers</button>
+                <button class="filter-btn">Strength</button>
+                <button class="filter-btn">Cardio</button>
+                <button class="filter-btn">Yoga</button>
+                <button class="filter-btn">Nutrition</button>
+                <button class="filter-btn">Rehabilitation</button>
+                <button class="filter-btn">Available Now</button>
+            </div>
+
+            <!-- Trainers Grid -->
+            <div class="trainers-grid">
+                <!-- Trainer 1 -->
+                <div class="trainer-card">
+                    <div class="trainer-header">
+                        <div class="trainer-avatar">MJ</div>
+                        <div class="trainer-info">
+                            <h3>Mike Johnson</h3>
+                            <p class="trainer-specialty">Strength & Conditioning Coach</p>
+                            <div class="trainer-rating">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="trainer-content">
+                        <div class="trainer-stats">
+                            <div class="trainer-stat">
+                                <div class="stat-value">12</div>
+                                <div class="stat-label">Years Exp</div>
+                            </div>
+                            <div class="trainer-stat">
+                                <div class="stat-value">95%</div>
+                                <div class="stat-label">Success Rate</div>
+                            </div>
+                        </div>
+                        <p>Former competitive bodybuilder turned coach. Specializes in muscle building and strength development.</p>
+                        <div class="trainer-skills">
+                            <span class="skill-tag">Bodybuilding</span>
+                            <span class="skill-tag">Powerlifting</span>
+                            <span class="skill-tag">Strength</span>
+                        </div>
+                        <div class="trainer-actions">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-eye"></i>
+                                View Profile
+                            </button>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i>
+                                Connect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trainer 2 -->
+                <div class="trainer-card">
+                    <div class="trainer-header" style="background: linear-gradient(135deg, #4ade80, #22c55e);">
+                        <div class="trainer-avatar">EC</div>
+                        <div class="trainer-info">
+                            <h3>Emma Chen</h3>
+                            <p class="trainer-specialty">Yoga & Mindfulness Expert</p>
+                            <div class="trainer-rating">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="trainer-content">
+                        <div class="trainer-stats">
+                            <div class="trainer-stat">
+                                <div class="stat-value">8</div>
+                                <div class="stat-label">Years Exp</div>
+                            </div>
+                            <div class="trainer-stat">
+                                <div class="stat-value">500+</div>
+                                <div class="stat-label">Students</div>
+                            </div>
+                        </div>
+                        <p>Certified yoga instructor with expertise in Vinyasa, Hatha, and restorative yoga. Focuses on mind-body connection.</p>
+                        <div class="trainer-skills">
+                            <span class="skill-tag">Yoga</span>
+                            <span class="skill-tag">Meditation</span>
+                            <span class="skill-tag">Flexibility</span>
+                            <span class="skill-tag">Mindfulness</span>
+                        </div>
+                        <div class="trainer-actions">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-eye"></i>
+                                View Profile
+                            </button>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i>
+                                Connect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trainer 3 -->
+                <div class="trainer-card">
+                    <div class="trainer-header" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <div class="trainer-avatar">DR</div>
+                        <div class="trainer-info">
+                            <h3>David Rodriguez</h3>
+                            <p class="trainer-specialty">HIIT & Cardio Specialist</p>
+                            <div class="trainer-rating">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                                <span class="rating-value">4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="trainer-content">
+                        <div class="trainer-stats">
+                            <div class="trainer-stat">
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">Years Exp</div>
+                            </div>
+                            <div class="trainer-stat">
+                                <div class="stat-value">89%</div>
+                                <div class="stat-label">Fat Loss Success</div>
+                            </div>
+                        </div>
+                        <p>Creates high-energy workouts that maximize calorie burn and improve cardiovascular health. Perfect for weight loss goals.</p>
+                        <div class="trainer-skills">
+                            <span class="skill-tag">HIIT</span>
+                            <span class="skill-tag">Cardio</span>
+                            <span class="skill-tag">Fat Loss</span>
+                            <span class="skill-tag">Endurance</span>
+                        </div>
+                        <div class="trainer-actions">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-eye"></i>
+                                View Profile
+                            </button>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i>
+                                Connect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trainer 4 -->
+                <div class="trainer-card">
+                    <div class="trainer-header" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        <div class="trainer-avatar">LT</div>
+                        <div class="trainer-info">
+                            <h3>Lisa Thompson</h3>
+                            <p class="trainer-specialty">Senior Fitness & Rehabilitation</p>
+                            <div class="trainer-rating">
+                                <div class="rating-stars">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <span class="rating-value">5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="trainer-content">
+                        <div class="trainer-stats">
+                            <div class="trainer-stat">
+                                <div class="stat-value">15</div>
+                                <div class="stat-label">Years Exp</div>
+                            </div>
+                            <div class="trainer-stat">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Safety Record</div>
+                            </div>
+                        </div>
+                        <p>Physical therapist turned personal trainer. Specializes in senior fitness, injury prevention, and post-rehabilitation training.</p>
+                        <div class="trainer-skills">
+                            <span class="skill-tag">Rehabilitation</span>
+                            <span class="skill-tag">Senior Fitness</span>
+                            <span class="skill-tag">Injury Prevention</span>
+                            <span class="skill-tag">Mobility</span>
+                        </div>
+                        <div class="trainer-actions">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-eye"></i>
+                                View Profile
+                            </button>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i>
+                                Connect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Filter buttons
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Connect buttons
+        const connectButtons = document.querySelectorAll('.btn-primary');
+        connectButtons.forEach(btn => {
+            if (btn.textContent.includes('Connect')) {
+                btn.addEventListener('click', function() {
+                    const trainerName = this.closest('.trainer-card').querySelector('h3').textContent;
+                    this.innerHTML = '<i class="fas fa-check"></i> Connected';
+                    this.classList.remove('btn-primary');
+                    this.classList.add('btn-success');
+                    this.disabled = true;
+                    
+                    alert(`Connection request sent to ${trainerName}! They will review your profile and get back to you soon.`);
+                });
+            }
+        });
+
+        // View profile buttons
+        const viewProfileButtons = document.querySelectorAll('.btn-outline');
+        viewProfileButtons.forEach(btn => {
+            if (btn.textContent.includes('View Profile')) {
+                btn.addEventListener('click', function() {
+                    const trainerName = this.closest('.trainer-card').querySelector('h3').textContent;
+                    alert(`Opening detailed profile for ${trainerName}`);
+                    // In real implementation, this would navigate to trainer profile page
+                });
+            }
+        });
+
+        // Find match button
+        const findMatchBtn = document.querySelector('.trainers-header .btn-primary');
+        findMatchBtn.addEventListener('click', () => {
+            alert('AI trainer matching feature would analyze your goals and preferences to find the perfect trainer match!');
+        });
+    </script>
+</body>
+</html>
